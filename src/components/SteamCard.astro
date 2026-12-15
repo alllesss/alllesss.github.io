@@ -24,7 +24,7 @@ const card = pinned.find((p) => p.brand === 'steam' && p.show !== false);
 
 <style>
   .steam-card {
-    display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; text-align: left; color: inherit;
+    display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; text-align: left; color: inherit; text-decoration: none; /* no link underline when it sits inside a post */
     transition: transform var(--dur-normal) var(--ease-standard), box-shadow var(--dur-normal) var(--ease-standard), border-color var(--dur-normal) var(--ease-standard);
   }
   .steam-card > * { position: relative; z-index: 1; }

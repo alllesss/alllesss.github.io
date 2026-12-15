@@ -25,6 +25,14 @@ export interface Pinned {
 
 export const pinned: Pinned[] = [
   {
+    until: '2027-02-07',
+    status: 'Coming up',
+    title: 'E2-E4 by FTW, Geneva',
+    text: 'The Game · 14 Jan – 7 Feb 2027',
+    short: '14 Jan – 7 Feb 2027',
+    link: { href: '/2026-12-15-Walkthrough-Ch01-Caravanserai/#coming-soon', label: 'Details' },
+  },
+  {
     live: true,
     until: '2026-11-22',
     status: 'On view now',

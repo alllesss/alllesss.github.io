@@ -363,6 +363,8 @@ html { overflow-x: clip; }
 
 /* Video posts: a short header, the video at full width, then the text beside a details panel. */
 .vpost { max-width: 1100px; margin: 0 auto; padding-top: clamp(32px, 6vw, 64px); }
+.vpost--banner { max-width: none; padding-top: 0; } /* under a cover banner: same width as the banner, no extra gap */
+.vpost--banner .vpost-body--solo .prose { margin-inline: auto; } /* centred like an article, so wide videos in the text break out evenly */
 .vpost-head { display: flex; flex-direction: column; gap: 12px; max-width: 46rem; }
 .vpost-head .post-subtitle { color: var(--text-muted); }
 .vpost-player { margin-top: clamp(24px, 4vw, 36px); }

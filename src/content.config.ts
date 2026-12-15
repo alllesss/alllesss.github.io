@@ -34,6 +34,11 @@ const posts = defineCollection({
     minutes: z.number().optional(),
     details: z.array(z.object({ label: z.string(), value: z.string(), href: z.string().optional() })).optional(),
     poster: z.string().optional(),
+    // Video posts: `videoBanner: true` opens with the cover as a wide banner behind the title, like an article.
+    // The video is then not shown on top: place it in the text yourself with <Embed src="…" />.
+    videoBanner: z.boolean().default(false),
+    // `isNew: true` puts an orange "New" badge on the post's card on the blog home. Remove it when the post is no longer new.
+    isNew: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

@@ -7,6 +7,7 @@ import Video from '../components/Video.astro';
 import Embed from '../components/Embed.astro';
 import Callout from '../components/Callout.astro';
 import Newsletter from '../components/Newsletter.astro';
+import SteamCard from '../components/SteamCard.astro';
 import PdfViewer from '../components/PdfViewer.astro';
 import { getPosts, fmtDate, isoDate } from '../lib/posts';
 import { imageMeta, localImage, widthsFor, FORMATS, FALLBACK } from '../lib/images';
@@ -43,6 +44,8 @@ if (cover && meta) {
 const description = post.data.description ?? post.data.subtitle;
 // Video posts: the video leads, the text sits beside a small details panel.
 const isVideo = post.data.format === 'video' && Boolean(post.data.video);
+// Video posts can open with the cover banner too (`videoBanner: true`); otherwise the video leads.
+const videoBanner = isVideo && post.data.videoBanner && banner;
 const length = post.data.minutes
   ? post.data.minutes >= 60 ? `${Math.floor(post.data.minutes / 60)} h ${post.data.minutes % 60} min` : `${post.data.minutes} min`
   : undefined;
@@ -51,20 +54,43 @@ const vt = `view-transition-name: p-${post.id.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 ---
 <Base title={post.data.title} description={description} image={og} type="article" published={post.data.date}>
   {isVideo ? (
-    <div class="vpost">
-      <header class="vpost-head">
-        <p class="post-meta">
-          <time datetime={isoDate(post.data.date)}>{fmtDate(post.data.date)}</time>
-          <span>·</span><span>{post.data.type ?? 'Devlog'}</span>
-          {length && <Fragment><span>·</span><span>{length}</span></Fragment>}
-        </p>
-        <h1 class="post-title">{post.data.title}</h1>
-        {post.data.subtitle && <p class="post-subtitle">{post.data.subtitle}</p>}
+    <Fragment>
+    {videoBanner && (
+      <header class="post-banner" style={`--ph: ${meta!.color}; --ratio: ${(meta!.w / meta!.h).toFixed(3)}; ${vt}`}>
+        <Picture
+          src={coverImg!} alt="" width={meta!.w} height={meta!.h}
+          widths={widthsFor(meta!.w, [768, 1280, 1920, 2560])} sizes="(min-width: 1240px) 1100px, 100vw"
+          formats={[...FORMATS]} fallbackFormat={FALLBACK}
+          loading="eager" fetchpriority="high" decoding="async"
+        />
+        <div class="post-banner-text">
+          <p class="post-meta">
+            <time datetime={isoDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+            <span>·</span><span>{post.data.type ?? 'Devlog'}</span>
+            {length && <Fragment><span>·</span><span>{length}</span></Fragment>}
+          </p>
+          <h1 class="post-title">{post.data.title}</h1>
+          {post.data.subtitle && <p class="post-subtitle">{post.data.subtitle}</p>}
+        </div>
       </header>
-      <div class="vpost-player" style={vt}><Embed src={post.data.video!} title={post.data.title} /></div>
+    )}
+    <div class:list={['vpost', videoBanner && 'vpost--banner']}>
+      {!videoBanner && (
+        <header class="vpost-head">
+          <p class="post-meta">
+            <time datetime={isoDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+            <span>·</span><span>{post.data.type ?? 'Devlog'}</span>
+            {length && <Fragment><span>·</span><span>{length}</span></Fragment>}
+          </p>
+          <h1 class="post-title">{post.data.title}</h1>
+          {post.data.subtitle && <p class="post-subtitle">{post.data.subtitle}</p>}
+        </header>
+      )}
+      {/* With a banner, the post places the video itself in the text (<Embed />). */}
+      {!videoBanner && <div class="vpost-player" style={vt}><Embed src={post.data.video!} title={post.data.title} /></div>}
       <div class:list={['vpost-body', !(post.data.details?.length || post.data.poster) && 'vpost-body--solo']}>
         <article class="prose">
-          <Content components={{ Figure, Video, Embed, Callout, Newsletter, PdfViewer }} />
+          <Content components={{ Figure, Video, Embed, Callout, Newsletter, PdfViewer, SteamCard }} />
         </article>
         {(post.data.details?.length || post.data.poster) && (
           <aside class="vpost-aside" aria-label="Details">
@@ -80,6 +106,7 @@ const vt = `view-transition-name: p-${post.id.replace(/[^A-Za-z0-9_-]/g, '-')}`;
         )}
       </div>
     </div>
+    </Fragment>
   ) : banner ? (
     <header class="post-banner" style={`--ph: ${meta!.color}; --ratio: ${(meta!.w / meta!.h).toFixed(3)}; ${vt}`}>
       <Picture
@@ -134,7 +161,7 @@ const vt = `view-transition-name: p-${post.id.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 
     {!isVideo && (
       <article class="prose">
-        <Content components={{ Figure, Video, Embed, Callout, Newsletter, PdfViewer }} />
+        <Content components={{ Figure, Video, Embed, Callout, Newsletter, PdfViewer, SteamCard }} />
       </article>
     )}
     <script is:inline>
