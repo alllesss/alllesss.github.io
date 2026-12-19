@@ -14,6 +14,14 @@ const cards = pinned.filter((p) => p.show !== false && (!p.until || today <= p.u
 const steam = cards.some((c) => c.brand === 'steam');
 const others = cards.filter((c) => c.brand !== 'steam');
 const side = steam || others.length > 0;
+// Cards in a row with the same status (e.g. two upcoming shows) share one card, one row each, so the column stays short.
+const groups: (typeof others)[] = [];
+for (const c of others) {
+  const g = groups.at(-1);
+  if (g && !c.live && !g[0].live && g[0].status === c.status) g.push(c);
+  else groups.push([c]);
+}
+const ext = (href: string) => /^https?:/.test(href);
 
 const OWNER = 'Ali Eslami';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -67,7 +75,17 @@ const rows = posts.map((p, i) => {
     </div>
     {side && (
     <aside class:list={['home-side', others.length > 0 && steam && 'is-pair']} aria-label="Pinned">
-      {others.map((card) => (
+      {groups.map((g) => g.length > 1 ? (
+          <div class="pin pin-group glass">
+            {g.map((card, i) => (
+              <a class="pin-row" href={card.link.href} aria-label={card.title + ': ' + card.link.label}>
+                {(() => { const t = <strong class="pin-title">{card.title}<span class="pin-arrow" aria-hidden="true">{ext(card.link.href) ? ' ↗' : ' ›'}</span></strong>;
+                  return i === 0 ? <span class="pin-top">{t}<span class="badge">{card.status}</span></span> : t; })()}
+                <span class="pin-text">{card.short ? <Fragment><span class="pin-long">{card.text}</span><span class="pin-short">{card.short}</span></Fragment> : card.text}</span>
+              </a>
+            ))}
+          </div>
+      ) : g.map((card) => (
           <a class:list={['pin glass', card.live && 'is-live']} href={card.link.href}>
             <span class="pin-top">
               <strong class="pin-title">{card.title}</strong>
@@ -76,7 +94,7 @@ const rows = posts.map((p, i) => {
             <span class="pin-text">{card.short ? <Fragment><span class="pin-long">{card.text}</span><span class="pin-short">{card.short}</span></Fragment> : card.text}</span>
             <span class="pin-link label">{card.link.label} ›</span>
           </a>
-      ))}
+      )))}
       {steam && <SteamCard />}
     </aside>
     )}
@@ -199,15 +217,24 @@ const rows = posts.map((p, i) => {
   }
   .pin > * { position: relative; z-index: 1; }
   .pin.is-live { border-color: var(--accent-line); }
-  .pin:hover { color: inherit; transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent-line), 0 6px 28px rgba(218, 112, 44, 0.28); border-color: var(--accent-line); }
+  a.pin:hover { color: inherit; transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent-line), 0 6px 28px rgba(218, 112, 44, 0.28); border-color: var(--accent-line); }
   /* The heading on the left, the status pill top right, like the Steam card. On a narrow card the pill drops under the heading. */
   .pin-top { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: flex-start; gap: 6px 12px; }
   .pin-top .badge { flex: none; margin-left: auto; }
   .pin-title { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.2; color: var(--text-bright); }
-  .pin:hover .pin-title { color: var(--accent-hover); }
+  a.pin:hover .pin-title { color: var(--accent-hover); }
   .pin-text { font-size: 15px; line-height: 1.5; color: var(--text-muted); }
   .pin-link { margin-top: auto; padding-top: 4px; color: var(--accent-text); }
   .pin-short { display: none; }
+  /* One card for several items with the same status: the pill, then a row per item, split by a hairline. */
+  .pin-group { gap: 0; }
+  .pin-row:first-child { padding-top: 0; }
+  .pin-row { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: inherit; }
+  .pin-row + .pin-row { border-top: 1px solid var(--border-soft); }
+  .pin-row:last-child { padding-bottom: 2px; }
+  .pin-row:hover { color: inherit; }
+  .pin-row:hover .pin-title, .pin-row:focus-visible .pin-title { color: var(--accent-hover); }
+  .pin-arrow { color: var(--accent-text); font-weight: 500; }
   /* Beside the introduction, the pinned cards are as compact as the Steam card. */
   .home-side .pin { gap: 6px; padding: 14px 18px; }
   .home-side .pin-title { font-size: 20px; }

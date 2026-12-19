@@ -33,6 +33,14 @@ export const pinned: Pinned[] = [
     link: { href: '/2026-12-15-Walkthrough-Ch01-Caravanserai/#coming-soon', label: 'Details' },
   },
   {
+    until: '2027-02-27',
+    status: 'Coming up',
+    title: 'Reboot Required, Amsterdam',
+    text: 'Upstream Gallery · The first two chapters · 16\u00a0Jan\u00a0\u2060–\u2060\u00a027\u00a0Feb\u00a02027', // no-break spaces keep the dates on one line
+    short: '16 Jan – 27 Feb 2027',
+    link: { href: 'https://www.upstreamgallery.nl/exhibitions/280/reboot-required', label: 'Exhibition page' },
+  },
+  {
     live: true,
     until: '2026-11-22',
     status: 'On view now',
@@ -43,7 +51,7 @@ export const pinned: Pinned[] = [
   },
   {
     brand: 'steam',
-    status: 'Coming soon',
+    status: '5 January 2027',
     title: 'ESHRAQ on Steam, in Early Access',
     text: 'The Steam page is live. Add ESHRAQ to your wishlist to hear when it launches.',
     short: 'Wishlist it to hear at launch.',
